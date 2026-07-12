@@ -9,6 +9,7 @@ import { FileResource } from './resources/file.resource';
 import { CategoryResource } from './resources/category.resource';
 import { ProductResource } from './resources/product.resource';
 import { ProductImageResource } from './resources/product-image.resource';
+import { ProductBrandResource } from './resources/product-brand.resource';
 import { User } from 'src/modules/users/entities/user.entity';
 import { UserRole } from 'src/modules/users/enums/user-role.enum';
 import { ADMIN_ROOT_PATH } from './admin.constants';
@@ -44,6 +45,7 @@ const adminSetup = Promise.all([
                 CategoryResource,
                 ProductResource,
                 ProductImageResource,
+                ProductBrandResource,
               ],
               branding: {
                 companyName: 'Nest Pipes Shop',

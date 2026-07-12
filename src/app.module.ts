@@ -33,6 +33,7 @@ import { AdminModule } from 'utils/admin/admin.module';
 import { User } from './modules/users/entities/user.entity';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
+import { BrandsModule } from './modules/brands/brands.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { ProductsModule } from './modules/products/products.module';
     FileModule,
     CategoriesModule,
     ProductsModule,
+    BrandsModule,
   ],
   providers: [
     AuditSubscriber,
