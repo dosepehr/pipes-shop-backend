@@ -2,7 +2,9 @@
 
 This document describes how to integrate a frontend app with the shop's catalog API: **categories → products → brands → races → specs**. It covers every endpoint, exact request/response shapes, which endpoints are public vs admin-only, and how list/filter/search/order/pagination works on each resource.
 
-For the response envelope, error shapes, and status-code handling, see [frontend-error-handling-guide.md](./frontend-error-handling-guide.md) — this doc assumes you've already read that one. For auth/tokens, see [frontend-auth-guide.md](./frontend-auth-guide.md).
+For the general response envelope, error shapes, and status-code handling, see [frontend-error-handling-guide.md](./frontend-error-handling-guide.md) — this doc assumes you've already read that one. For auth/tokens, see [frontend-auth-guide.md](./frontend-auth-guide.md).
+
+**One catalog-specific deviation from that general envelope**: on list endpoints, `data` is an object of the form `{ items: [...], meta: {...} }`, not a bare array with `meta` as a sibling of `data`. See [Response envelope for list endpoints](#response-envelope-for-list-endpoints) below.
 
 ## Base setup
 
@@ -53,25 +55,37 @@ Admin-gated calls return:
 
 All five `GET` list endpoints (`/categories`, `/products`, `/products/:productId/brands`, `/brands/:brandId/races`, `/races/:raceId/specs`) share the same query-parameter contract. Only the *set of allowed fields* differs per resource (tables below).
 
+### Response envelope for list endpoints
+
+Every list (`GET` collection) endpoint returns items and pagination info **nested together inside `data`** — not two sibling top-level keys. This is different from single-item endpoints, which just return the object directly in `data` (see [frontend-error-handling-guide.md](./frontend-error-handling-guide.md) for the general envelope).
+
+```json
+{
+  "status": true,
+  "data": {
+    "items": [ { "id": 1, "name": "Copper Pipes", "...": "..." } ],
+    "meta": {
+      "total": 42,
+      "page": 1,
+      "limit": 10,
+      "totalPages": 5,
+      "hasNextPage": true,
+      "hasPrevPage": false
+    }
+  }
+}
+```
+
+- The array of results is at **`data.items`**, not `data` directly. `data` itself is always an object on list endpoints, never a bare array.
+- `data.meta` carries pagination info. Use `meta.hasNextPage`/`meta.hasPrevPage` to drive "load more" / pagination controls instead of computing them yourself from `total`/`limit`.
+- This shape is consistent across all five resources' list endpoints (`/categories`, `/products`, `/products/:productId/brands`, `/brands/:brandId/races`, `/races/:raceId/specs`) — write one generic `{ items, meta }` type/parsing helper in your API client rather than one per resource.
+
 ### Pagination
 
 | Param | Type | Default | Notes |
 |---|---|---|---|
 | `page` | integer ≥ 1 | `1` | |
 | `limit` | integer, 1–100 | `10` | |
-
-Response includes a `meta` object:
-```json
-"meta": {
-  "total": 42,
-  "page": 1,
-  "limit": 10,
-  "totalPages": 5,
-  "hasNextPage": true,
-  "hasPrevPage": false
-}
-```
-Use `hasNextPage`/`hasPrevPage` to drive "load more" / pagination controls instead of computing it yourself from `total`/`limit`.
 
 ### Ordering — `?ordering=`
 

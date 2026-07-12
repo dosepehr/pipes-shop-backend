@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { FindManyOptions, ObjectLiteral, Repository } from 'typeorm';
 import { PaginationDto } from './pagination.dto';
 import { SuccessResponse } from 'utils/interfaces/api-responses.interface';
-import { PaginationMeta } from 'utils/interfaces/pagination-meta.interface';
+import { PaginatedData, PaginationMeta } from 'utils/interfaces/pagination-meta.interface';
 
 @Injectable()
 export class PaginationService {
@@ -10,12 +10,12 @@ export class PaginationService {
     repository: Repository<T>,
     paginationDto: PaginationDto,
     options: FindManyOptions<T> = {},
-  ): Promise<SuccessResponse<T[]>> {
+  ): Promise<SuccessResponse<PaginatedData<T>>> {
     const page = paginationDto.page ?? 1;
     const limit = paginationDto.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    const [data, total] = await repository.findAndCount({
+    const [items, total] = await repository.findAndCount({
       ...options,
       skip,
       take: limit,
@@ -34,8 +34,7 @@ export class PaginationService {
 
     return {
       status: true,
-      data,
-      meta,
+      data: { items, meta },
     };
   }
 }

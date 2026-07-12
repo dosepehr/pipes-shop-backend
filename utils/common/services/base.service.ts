@@ -8,6 +8,7 @@ import { QueryService } from '../query/query.service';
 import { ListConfig } from 'utils/interfaces/list-config.interface';
 import { ListQueryDto } from '../pagination/list-query.dto';
 import { SuccessResponse } from 'utils/interfaces/api-responses.interface';
+import { PaginatedData } from 'utils/interfaces/pagination-meta.interface';
 
 type UserRef = Pick<User, 'id'>;
 
@@ -25,7 +26,7 @@ export abstract class BaseService<T extends GlobalEntity> {
       'where' | 'order' | 'skip' | 'take'
     > = {},
     extraWhere?: FindOptionsWhere<T>,
-  ): Promise<SuccessResponse<T[]>> {
+  ): Promise<SuccessResponse<PaginatedData<T>>> {
     return this.queryService.list(
       this.repository,
       query,

@@ -6,3 +6,8 @@ export interface PaginationMeta {
   hasNextPage: boolean;
   hasPrevPage: boolean;
 }
+
+export interface PaginatedData<T> {
+  items: T[];
+  meta: PaginationMeta;
+}

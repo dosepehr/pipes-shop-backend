@@ -11,6 +11,7 @@ import { BaseService } from 'utils/common/services/base.service';
 import { ListConfig } from 'utils/interfaces/list-config.interface';
 import { ListQueryDto } from 'utils/common/pagination/list-query.dto';
 import { SuccessResponse } from 'utils/interfaces/api-responses.interface';
+import { PaginatedData } from 'utils/interfaces/pagination-meta.interface';
 import { Category } from './entities/category.entity';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
@@ -43,7 +44,7 @@ export class CategoriesService extends BaseService<Category> {
   findAllWithParentOf(
     query: ListQueryDto & Record<string, unknown>,
     parentOf?: number,
-  ): Promise<SuccessResponse<Category[]>> {
+  ): Promise<SuccessResponse<PaginatedData<Category>>> {
     return this.findAll(
       query,
       this.listConfig,

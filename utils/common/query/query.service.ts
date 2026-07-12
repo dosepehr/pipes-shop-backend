@@ -7,6 +7,7 @@ import { PaginationService } from '../pagination/pagination.service';
 import { ListQueryDto } from '../pagination/list-query.dto';
 import { ListConfig } from 'utils/interfaces/list-config.interface';
 import { SuccessResponse } from 'utils/interfaces/api-responses.interface';
+import { PaginatedData } from 'utils/interfaces/pagination-meta.interface';
 
 @Injectable()
 export class QueryService {
@@ -30,7 +31,7 @@ export class QueryService {
      * as a nullable-presence filter under the same name).
      */
     extraWhere?: FindOptionsWhere<T>,
-  ): Promise<SuccessResponse<T[]>> {
+  ): Promise<SuccessResponse<PaginatedData<T>>> {
     const { where: filterWhere, withDeleted: filterWithDeleted } =
       this.filterService.buildQuery<T>(query, config.filterableFields);
 
