@@ -14,7 +14,7 @@ function serialize(value: unknown): unknown {
   if (value === null || value === undefined) return value;
   if (Array.isArray(value)) return value.map(serialize);
   if (typeof value === 'object') {
-    return instanceToPlain(value, { excludeExtraneousValues: true });
+    return instanceToPlain(value);
   }
   return value;
 }
