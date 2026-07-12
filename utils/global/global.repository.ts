@@ -5,9 +5,9 @@ import {
   FindOneOptions,
   DataSource,
   EntityTarget,
-  ObjectLiteral,
   FindOptionsRelations,
 } from 'typeorm';
+import { GlobalEntity } from './global.entity';
 
 const AUDIT_RELATIONS = {
   createdBy: true,
@@ -16,7 +16,7 @@ const AUDIT_RELATIONS = {
   recoveredBy: true,
 };
 
-export class GlobalRepository<T extends ObjectLiteral> extends Repository<T> {
+export class GlobalRepository<T extends GlobalEntity> extends Repository<T> {
   constructor(target: EntityTarget<T>, dataSource: DataSource) {
     super(target, dataSource.manager);
   }
@@ -69,6 +69,8 @@ export class GlobalRepository<T extends ObjectLiteral> extends Repository<T> {
     });
 
     if (!entity) throw new NotFoundException('Entity not found');
+
+    entity.deletedBy = null;
 
     return this.recover(entity);
   }

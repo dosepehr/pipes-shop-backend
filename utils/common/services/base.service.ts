@@ -24,8 +24,15 @@ export abstract class BaseService<T extends GlobalEntity> {
       FindManyOptions<T>,
       'where' | 'order' | 'skip' | 'take'
     > = {},
+    extraWhere?: FindOptionsWhere<T>,
   ): Promise<SuccessResponse<T[]>> {
-    return this.queryService.list(this.repository, query, config, overrides);
+    return this.queryService.list(
+      this.repository,
+      query,
+      config,
+      overrides,
+      extraWhere,
+    );
   }
 
   async softRemove(id: number | FindOptionsWhere<T>): Promise<T> {
@@ -75,15 +82,7 @@ export abstract class BaseService<T extends GlobalEntity> {
     if (!entity) throw new NotFoundException('Entity not found');
     if (!entity.deletedAt) throw new BadRequestException('Entity is not deleted');
 
-    const ctx = auditContext.getStore();
-    if (ctx?.userId) {
-      entity.recoveredBy = { id: ctx.userId } as UserRef as User;
-    }
-    entity.recoveredAt = new Date();
-    entity.deletedBy = null;
-
-    await this.repository.recover(entity);
-    await this.repository.save(entity);
+    await this.repository.safeRecover(entity.id as number);
 
     return this.repository.findOne({ where, withAudit: false }) as Promise<T>;
   }
