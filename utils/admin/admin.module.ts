@@ -7,6 +7,8 @@ import { compareHash } from 'utils/funcs/password';
 import { UserResource } from './resources/user.resource';
 import { FileResource } from './resources/file.resource';
 import { CategoryResource } from './resources/category.resource';
+import { ProductResource } from './resources/product.resource';
+import { ProductImageResource } from './resources/product-image.resource';
 import { User } from 'src/modules/users/entities/user.entity';
 import { UserRole } from 'src/modules/users/enums/user-role.enum';
 import { ADMIN_ROOT_PATH } from './admin.constants';
@@ -36,7 +38,13 @@ const adminSetup = Promise.all([
           return {
             adminJsOptions: {
               rootPath: ADMIN_ROOT_PATH,
-              resources: [UserResource, FileResource, CategoryResource],
+              resources: [
+                UserResource,
+                FileResource,
+                CategoryResource,
+                ProductResource,
+                ProductImageResource,
+              ],
               branding: {
                 companyName: 'Nest Pipes Shop',
                 withMadeWithLove: false,

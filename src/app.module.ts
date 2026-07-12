@@ -32,6 +32,7 @@ import { AppThrottlerGuard } from 'utils/guards/throttler.guard';
 import { AdminModule } from 'utils/admin/admin.module';
 import { User } from './modules/users/entities/user.entity';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { ProductsModule } from './modules/products/products.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
     AuthModule,
     FileModule,
     CategoriesModule,
+    ProductsModule,
   ],
   providers: [
     AuditSubscriber,
