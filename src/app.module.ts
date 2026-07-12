@@ -35,6 +35,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
 import { ProductsModule } from './modules/products/products.module';
 import { BrandsModule } from './modules/brands/brands.module';
 import { RacesModule } from './modules/races/races.module';
+import { SpecsModule } from './modules/specs/specs.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { RacesModule } from './modules/races/races.module';
     ProductsModule,
     BrandsModule,
     RacesModule,
+    SpecsModule,
   ],
   providers: [
     AuditSubscriber,
