@@ -31,6 +31,7 @@ import { QueryModule } from 'utils/common/query/query.module';
 import { AppThrottlerGuard } from 'utils/guards/throttler.guard';
 import { AdminModule } from 'utils/admin/admin.module';
 import { User } from './modules/users/entities/user.entity';
+import { CategoriesModule } from './modules/categories/categories.module';
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { User } from './modules/users/entities/user.entity';
     UsersModule,
     AuthModule,
     FileModule,
+    CategoriesModule,
   ],
   providers: [
     AuditSubscriber,
