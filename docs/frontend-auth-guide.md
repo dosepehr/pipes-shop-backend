@@ -46,6 +46,8 @@ Every response — success or error — is wrapped consistently.
 
 Always read `status` to distinguish success from error — don't rely on HTTP status code alone for UI branching, though the HTTP status is also set correctly (200/201 vs 4xx/5xx).
 
+The top-level `message` is a fixed, generic "the request succeeded" string — it's the same text regardless of which internal branch a request took, and it's not always present (endpoints with nothing else to say, like `logout`, omit `data` entirely and rely on `message` alone; see below). It's meant for a generic success toast, not for branching logic. If an endpoint's result genuinely differs by outcome (e.g. `check-mobile` returning either "user exists" or "user not found"), that branch-specific text lives inside `data` under its own key (e.g. `data.detail`), never reusing the name `message` — so `message` always means the same thing everywhere in this API.
+
 ## Mobile number format
 
 All `mobile` fields must match `^09\d{9}$` (Iranian mobile format, e.g. `09123456789`) — 11 digits starting with `09`. The server validates this and returns a 400 with a field-level error if it doesn't match.
@@ -84,7 +86,6 @@ Public. No auth required.
   "status": true,
   "message": "Signup details saved, OTP sent",
   "data": {
-    "message": "Registration data saved and OTP sent successfully",
     "otp": "123456"
   }
 }
@@ -155,7 +156,7 @@ Public. Useful for a single "continue" input where you don't yet know if the use
   "message": "Mobile checked successfully",
   "data": {
     "action": "login",
-    "message": "User exists. OTP sent for login.",
+    "detail": "User exists. OTP sent for login.",
     "otp": "123456"
   }
 }
@@ -168,12 +169,12 @@ Public. Useful for a single "continue" input where you don't yet know if the use
   "message": "Mobile checked successfully",
   "data": {
     "action": "signup",
-    "message": "User not found. Please signup."
+    "detail": "User not found. Please signup."
   }
 }
 ```
 
-Branch your UI on `data.action` (`"login"` vs `"signup"`). Note: calling this endpoint for an existing mobile **immediately sends a login OTP** as a side effect (see the OTP note above re: `otp` field in dev mode) — don't call it speculatively/repeatedly, it's rate-limited (429 after 3 calls per 10 min per mobile).
+Branch your UI on `data.action` (`"login"` vs `"signup"`). `data.detail` is a ready-to-display, branch-specific sentence — distinct from the top-level `message`, which is a generic "the request succeeded" string that's the same regardless of which branch fired. Prefer `data.detail` if you want to show the user text that reflects the actual outcome; use the top-level `message` only for generic success toasts. Note: calling this endpoint for an existing mobile **immediately sends a login OTP** as a side effect (see the OTP note above re: `otp` field in dev mode) — don't call it speculatively/repeatedly, it's rate-limited (429 after 3 calls per 10 min per mobile).
 
 ### Option A — Password login
 ### `POST /auth/login`
@@ -221,7 +222,7 @@ Public. Use this (or `check-mobile`, which also sends one) to (re)send a login O
 {
   "status": true,
   "message": "OTP resent successfully",
-  "data": { "message": "OTP resent successfully", "otp": "123456" }
+  "data": { "otp": "123456" }
 }
 ```
 
@@ -300,8 +301,9 @@ refresh():
 
 **Response (200):**
 ```json
-{ "status": true, "message": "Logged out successfully", "data": { "message": "Logged out successfully" } }
+{ "status": true, "message": "Logged out successfully" }
 ```
+Note there's no `data` key at all — this endpoint has nothing to return beyond the success message, so don't assume `data` is always present on every response; check for its existence rather than assuming a shape.
 
 This immediately invalidates both tokens server-side — the access token is blacklisted (rejected even though it hasn't naturally expired yet) and the refresh token is deleted. Clear both from local storage after this call succeeds (and clear them locally even if the call fails due to network issues — don't block logout UX on it).
 
@@ -351,7 +353,7 @@ Requires `Authorization: Bearer <accessToken>`. Revokes one specific session by 
 
 **Response (200):**
 ```json
-{ "status": true, "message": "Session revoked successfully", "data": { "message": "Session revoked" } }
+{ "status": true, "message": "Session revoked successfully" }
 ```
 
 **Errors:** `404` — session not found (already expired/revoked, or doesn't belong to this user).
@@ -422,7 +424,7 @@ Public.
 {
   "status": true,
   "message": "Password reset OTP sent successfully",
-  "data": { "message": "OTP sent successfully", "otp": "123456" }
+  "data": { "otp": "123456" }
 }
 ```
 

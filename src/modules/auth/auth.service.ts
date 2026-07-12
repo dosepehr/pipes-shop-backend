@@ -47,14 +47,14 @@ export class AuthService {
       const otp = await this.otpService.issue('login', mobile);
       return {
         action: 'login' as const,
-        message: 'User exists. OTP sent for login.',
+        detail: 'User exists. OTP sent for login.',
         otp,
       };
     }
 
     return {
       action: 'signup' as const,
-      message: 'User not found. Please signup.',
+      detail: 'User not found. Please signup.',
     };
   }
 
@@ -67,7 +67,7 @@ export class AuthService {
 
       // TODO: stop returning the OTP in the response body — deliver it via SMS only.
       const otp = await this.otpService.issue('login', mobile);
-      return { message: 'OTP resent successfully', otp };
+      return { otp };
     }
 
     if (type === 'signup') {
@@ -87,7 +87,7 @@ export class AuthService {
 
       // TODO: stop returning the OTP in the response body — deliver it via SMS only.
       const otp = await this.otpService.issue('signup', mobile);
-      return { message: 'OTP resent successfully', otp };
+      return { otp };
     }
 
     throw new BadRequestException('Invalid OTP type');
@@ -156,10 +156,7 @@ export class AuthService {
     // TODO: stop returning the OTP in the response body — deliver it via SMS only.
     const otp = await this.otpService.issue('signup', dto.mobile);
 
-    return {
-      message: 'Registration data saved and OTP sent successfully',
-      otp,
-    };
+    return { otp };
   }
 
   async completeSignup(dto: CompleteSignupDto, context?: RequestContext) {
@@ -202,18 +199,16 @@ export class AuthService {
     return this.sessionService.refresh(refreshToken, context);
   }
 
-  async logout(accessToken: string, refreshToken: string) {
+  async logout(accessToken: string, refreshToken: string): Promise<void> {
     await this.sessionService.logout(accessToken, refreshToken);
-    return { message: 'Logged out successfully' };
   }
 
   async getSessions(userId: string) {
     return this.sessionService.getSessions(userId);
   }
 
-  async revokeSession(userId: string, token: string) {
+  async revokeSession(userId: string, token: string): Promise<void> {
     await this.sessionService.revokeSession(userId, token);
-    return { message: 'Session revoked' };
   }
 
   async getMe(userId: string) {
@@ -237,7 +232,7 @@ export class AuthService {
     // TODO: stop returning the OTP in the response body — deliver it via SMS only.
     const otp = await this.otpService.issue('reset', mobile);
 
-    return { message: 'OTP sent successfully', otp };
+    return { otp };
   }
 
   async updateMe(dto: UpdateMeDto, userId: string) {
